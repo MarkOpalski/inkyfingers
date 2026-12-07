@@ -6,19 +6,24 @@ import Tag from "@/components/Tag.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import getUniqueTags from "@/utils/getUniqueTags";
+import getPostsByTag from "@/utils/getPostsByTag";
 import { SITE } from "@/config";
 
 const posts = await getCollection("blog");
 
-let tags = getUniqueTags(posts);
+const tags = getUniqueTags(posts);
 ---
 
 <Layout title={`Tags | ${SITE.title}`}>
   <Header />
-  <Main pageTitle="Tags" pageDesc="All the tags used in posts.">
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
-    </ul>
+  <Main pageTitle="Tags" pageDesc="Every tag used on this site.">
+    <div class="tag-row">
+      {
+        tags.map(({ tag, tagName }) => (
+          <Tag {tag} {tagName} count={getPostsByTag(posts, tag).length} />
+        ))
+      }
+    </div>
   </Main>
   <Footer />
 </Layout>

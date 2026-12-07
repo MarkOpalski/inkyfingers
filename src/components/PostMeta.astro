@@ -1,0 +1,18 @@
+---
+import Datetime from "./Datetime.astro";
+
+type Props = {
+  pubDatetime: string | Date;
+  modDatetime?: string | Date | null;
+  timezone?: string;
+  minutes: number;
+};
+
+const { pubDatetime, modDatetime, timezone, minutes } = Astro.props;
+---
+
+<p class="post-meta">
+  <Datetime {pubDatetime} {modDatetime} {timezone} />
+  <span aria-hidden="true">&middot;</span>
+  <span>{minutes} min read</span>
+</p>

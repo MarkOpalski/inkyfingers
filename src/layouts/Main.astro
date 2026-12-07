@@ -1,42 +1,26 @@
 ---
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import { SITE } from "@/config";
+type Props = {
+  pageTitle: string;
+  eyebrow?: string;
+  pageDesc?: string;
+  backLink?: boolean;
+};
 
-type StringTitle = { pageTitle: string };
-type ArrayTitle = { pageTitle: [string, string]; titleTransition: string };
-
-type Props = (StringTitle | ArrayTitle) & { pageDesc?: string };
-
-const { props } = Astro;
-
-const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
+const { pageTitle, eyebrow, pageDesc, backLink = true } = Astro.props;
 ---
 
-<Breadcrumb />
-<main data-backUrl={backUrl} id="main-content" class="app-layout pb-4">
-  {
-    "titleTransition" in props ? (
-      <h1 class="text-2xl font-semibold sm:text-3xl">
-        {props.pageTitle[0]}
-        <span transition:name={props.titleTransition}>
-          {props.pageTitle[1]}
-        </span>
-      </h1>
-    ) : (
-      <h1 class="text-2xl font-semibold sm:text-3xl">{props.pageTitle}</h1>
-    )
-  }
-  <p class="mt-2 mb-6 italic">{props.pageDesc}</p>
-  <slot />
-</main>
-
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const mainContent: HTMLElement | null =
-      document.querySelector("#main-content");
-    const backUrl = mainContent?.dataset?.backurl;
-    if (backUrl) {
-      sessionStorage.setItem("backUrl", backUrl);
+<main id="main-content">
+  <div class="container">
+    {
+      backLink && (
+        <a class="back-link" href="/">
+          &larr; All articles
+        </a>
+      )
     }
-  });
-</script>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{pageTitle}</h1>
+    {pageDesc && <p class="post-dek page-dek">{pageDesc}</p>}
+    <slot />
+  </div>
+</main>
