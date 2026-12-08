@@ -1,70 +1,924 @@
 @import "tailwindcss";
-@import "./typography.css";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* Field Notes theme.
+   Ported from the original Field Notes build (_trash-old-build/static/css/style.css),
+   the visual authority for this site. Rules below are unlayered on purpose, so
+   they take precedence over Tailwind's preflight and utilities.
+   Never hardcode a color outside the token blocks; reference a token so dark
+   mode stays correct. Dark mode follows the system setting only. */
 
-:root,
-html[data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
-  --muted: #e6e6e6;
-  --border: #ece9e9;
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* ==========================================================================
+   DESIGN TOKENS
+   Palette carried over from the Gartner CIO engagement artifact so the site
+   and that piece read as one visual system, not two.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --page: #f7f7f4;
+  --surface: #fcfcfb;
+  --surface-raised: #ffffff;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  /* Darkened from the original #898781 (3.3:1 on --page) to pass WCAG 2.2 AA:
+     5.1:1 on --page, 4.8:1 on --chip-bg, 4.7:1 on a tag chip. */
+  --text-muted: #6b6963;
+  --gridline: #e6e5de;
+  --gridline-strong: #d3d2c9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+  --accent: #2a78d6;
+  --accent-ink: #184f95;
+  --accent-wash: rgba(42, 120, 214, 0.07);
+  --zone-below: rgba(82, 81, 78, 0.055);
+  --chip-bg: #f0efe9;
+  --chip-border: rgba(11, 11, 11, 0.08);
+
+  /* Type: serif for reading, sans for structure/UI, mono for labels & code */
+  --font-serif:
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --measure: 68ch; /* target line length: ~66 characters */
+  --measure-narrow: 34em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --target-min: 24px; /* WCAG 2.2 AA minimum target size */
 }
 
-html[data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --muted: #343f60;
-  --border: #ab4b08;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0c0c0b;
+    --surface: #1a1a19;
+    --surface-raised: #201f1d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8d86;
+    --gridline: #2b2b28;
+    --gridline-strong: #38372f;
+    --axis: #45443c;
+    --border: rgba(255, 255, 255, 0.1);
+    --accent: #3987e5;
+    --accent-ink: #9fc3f2;
+    --accent-wash: rgba(57, 135, 229, 0.1);
+    --zone-below: rgba(195, 194, 183, 0.06);
+    --chip-bg: #242320;
+    --chip-border: rgba(255, 255, 255, 0.09);
+  }
 }
 
+/* Tailwind utilities still used by a few pages resolve to the same tokens. */
 @theme inline {
-  --font-app: var(--font-google-sans-code);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-muted: var(--muted);
+  --font-app: var(--font-serif);
+  --color-background: var(--page);
+  --color-foreground: var(--text-primary);
+  --color-accent: var(--accent-ink);
+  --color-muted: var(--chip-bg);
   --color-border: var(--border);
 }
 
-@layer base {
-  * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
-  }
-  html {
-    @apply overflow-y-scroll scroll-smooth;
-  }
+/* ==========================================================================
+   RESET / BASE
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+@media (max-width: 600px) {
   body {
-    @apply flex min-h-svh flex-col bg-background font-app text-foreground selection:bg-accent/75 selection:text-background;
-  }
-  a,
-  button {
-    @apply outline-offset-1 outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
-  }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
+    font-size: 17px;
   }
 }
 
-@utility max-w-app {
-  @apply max-w-3xl;
+a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Hover keeps --accent-ink for text: light --accent is 4.1:1 on --page,
+   below AA for text, so hover adds a thicker underline instead. */
+a:hover {
+  color: var(--accent-ink);
+  text-decoration-thickness: 2px;
+}
+::selection {
+  background: var(--accent-wash);
 }
 
-@utility app-layout {
-  @apply mx-auto w-full max-w-app px-4;
+/* Visible keyboard focus on every interactive element */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-.active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+[hidden] {
+  display: none !important;
 }
 
-/* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */
-/* Anything that has been anchored to should have extra scroll margin */
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
 :target {
   scroll-margin-block: 1rem;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   TYPOGRAPHIC SYSTEM
+   Headings: sans, tighter leading, a 1.25 (major-third) scale.
+   Body copy: serif, 1.65 leading, line length capped at --measure (~66ch).
+   ========================================================================== */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 1.6em 0 0.6em;
+}
+h1 {
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  margin-top: 0;
+}
+h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+h3 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+h4 {
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.prose {
+  max-width: var(--measure);
+}
+/* Data-visualization posts run full width, as raw_html posts did */
+.prose:has(.postviz) {
+  max-width: none;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose figure {
+  max-width: var(--measure);
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  max-width: var(--measure);
+}
+.prose p {
+  margin: 0 0 1.4em;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+  margin: 0 0 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin: 0 0 0.5em;
+}
+.prose blockquote {
+  margin: 1.6em 0;
+  padding: 0.2em 0 0.2em 1.2em;
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+.prose strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.prose em {
+  font-style: italic;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+}
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  overflow-x: auto;
+  max-width: 100%;
+}
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1em;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.4em 0;
+}
+.prose table {
+  border-collapse: collapse;
+  margin: 0 0 1.4em;
+  font-family: var(--font-sans);
+  font-size: 0.85em;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+
+/* Heading anchor links added by src/scripts/post.ts */
+.heading-link {
+  margin-left: 0.3em;
+  color: var(--text-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+h2:hover .heading-link,
+h3:hover .heading-link,
+h4:hover .heading-link,
+.heading-link:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .heading-link {
+    opacity: 1;
+  }
+}
+
+/* Copy button on code blocks, added by src/scripts/post.ts */
+.code-wrap {
+  position: relative;
+}
+.copy-code {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  min-height: var(--target-min);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin: 0 0 12px;
+}
+
+/* ==========================================================================
+   IMAGE RULES
+   Every content image renders inside a <figure>. Captions carry attribution.
+   ========================================================================== */
+.prose figure {
+  margin: 2em 0;
+}
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.prose figcaption {
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  color: var(--text-muted);
+  margin-top: 0.6em;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   LAYOUT
+   ========================================================================== */
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+}
+.container-wide {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+header.site-header {
+  border-bottom: 1px solid var(--border);
+  padding: 22px 0;
+}
+.site-header .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.site-header .logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.site-header .logo:hover {
+  color: var(--accent-ink);
+}
+nav.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+nav.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+nav.site-nav a:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+nav.site-nav a[aria-current="page"] {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+main {
+  flex: 1 0 auto;
+  padding: var(--space-8) 0 var(--space-9);
+}
+
+footer.site-footer {
+  border-top: 1px solid var(--border);
+  padding: var(--space-6) 0 var(--space-8);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+footer.site-footer p {
+  margin: 0;
+}
+footer.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--text-muted);
+}
+footer.site-footer .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   POST HEADER / META
+   ========================================================================== */
+.post-header {
+  margin-bottom: var(--space-7);
+}
+.post-meta {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0.6em 0 0;
+}
+.post-list .post-meta {
+  margin-top: 6px;
+}
+.post-dek {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: var(--measure);
+  margin: 0.9em 0 0;
+}
+.post-dek.page-dek {
+  margin-bottom: var(--space-8);
+}
+.tag-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent-wash);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 3px 10px;
+  text-decoration: none;
+}
+.tag:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.tag-count {
+  margin-left: 6px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   NAVIGATION RULES
+   ========================================================================== */
+
+/* 1. Back to other articles */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target-min);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  margin-bottom: var(--space-6);
+}
+.back-link:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+
+/* 2/5. Post-footer action bar: share / skip */
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: var(--space-8) 0 var(--space-7);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.action-btn {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 8px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.action-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.action-btn[data-copied] {
+  color: var(--accent-ink);
+}
+
+/* 3. Related articles */
+.related {
+  margin: var(--space-8) 0;
+}
+.related h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.related-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+.related-card:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.related-card .rc-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+.related-card .rc-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   INDEX / ARTICLE LIST
+   ========================================================================== */
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.post-list li {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-6) 0;
+}
+.post-list li:first-child {
+  padding-top: 0;
+}
+.post-list a.title-link {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  line-height: 1.3;
+}
+.post-list a.title-link:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+.post-list .desc {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin: 8px 0 0;
+  max-width: var(--measure);
+  line-height: 1.55;
+}
+
+/* Archives: year and month groups */
+.archive-year {
+  margin: var(--space-7) 0 var(--space-4);
+}
+.archive-year:first-of-type {
+  margin-top: 0;
+}
+.archive-month {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+/* Pagination on /posts/ and paginated tag pages */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.pagination a,
+.pagination span[aria-disabled] {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+.pagination span[aria-disabled] {
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   MISC
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background: var(--accent-ink);
+  color: var(--page);
+  padding: 10px 16px;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* ==========================================================================
+   CODE BLOCKS (Shiki dual themes)
+   ========================================================================== */
+.astro-code {
+  display: flex;
+  background-color: var(--shiki-light-bg);
+  color: var(--shiki-light);
+}
+.astro-code span {
+  color: var(--shiki-light);
+}
+@media (prefers-color-scheme: dark) {
+  .astro-code {
+    background-color: var(--shiki-dark-bg);
+    color: var(--shiki-dark);
+  }
+  .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+.astro-code code {
+  flex: 1 0 100%;
+}
+.astro-code .line.highlighted,
+.astro-code .line.diff {
+  display: inline-block;
+  width: 100%;
+}
+.astro-code .line.highlighted {
+  background: var(--zone-below);
+}
+.astro-code .line.diff.add {
+  background: var(--accent-wash);
+}
+.astro-code .line.diff.remove {
+  background: var(--chip-bg);
+  text-decoration: line-through;
+}
+.astro-code .highlighted-word {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1px 2px;
+}
+
+/* ==========================================================================
+   DATA-VIZ POSTS: "Prompts that land" (cio-engagement-threshold-map)
+   Shown as quoted phrases, so they read as things a reader would say,
+   not as tags or buttons. Overrides the post's own .postviz .chip rule
+   by specificity, so the post file stays untouched.
+   ========================================================================== */
+/* Align the data-viz block with the text column: drop its own side padding
+   (28px + 1px), which indented it from the paragraphs above and below. */
+.prose .postviz {
+  padding: 0;
+}
+.prose .postviz .wrap {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+/* "Reading the curve" note, placed between the charts and the summary.
+   Same type as the post's method footer, pulled up close to the charts. */
+.postviz .grid:has(+ .curve-note) {
+  margin-bottom: var(--space-5);
+}
+.postviz .curve-note {
+  margin: 0 0 var(--space-7);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.postviz .curve-note p {
+  margin: 0;
+}
+
+/* Summary table: keep cell text 10px clear of the cell rules, and never let
+   the table grow wider than the text column. It drops the post's 680px
+   minimum width; on narrow screens each row stacks into a labelled block
+   and grows taller instead of scrolling sideways. Labels follow the column
+   order of the table's header row. */
+.prose .postviz .table-scroll {
+  overflow-x: visible;
+}
+.prose .postviz table.spec {
+  min-width: 0;
+  width: 100%;
+}
+.prose .postviz table.spec th,
+.prose .postviz table.spec td {
+  padding-left: 10px;
+  overflow-wrap: break-word;
+}
+.prose .postviz table.spec th:first-child,
+.prose .postviz table.spec td:first-child {
+  padding-left: 12px;
+}
+@media (max-width: 600px) {
+  .prose .postviz table.spec thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .prose .postviz table.spec,
+  .prose .postviz table.spec tbody,
+  .prose .postviz table.spec tr,
+  .prose .postviz table.spec td {
+    display: block;
+    width: 100%;
+  }
+  .prose .postviz table.spec caption {
+    display: block;
+  }
+  .prose .postviz table.spec tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) 0;
+  }
+  .prose .postviz table.spec td,
+  .prose .postviz table.spec td:first-child {
+    border: 0;
+    padding: 4px 12px;
+  }
+  .prose .postviz table.spec td:not(:first-child)::before {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .prose .postviz table.spec td:nth-child(2)::before {
+    content: "Motivation";
+  }
+  .prose .postviz table.spec td:nth-child(3)::before {
+    content: "Ability";
+  }
+  .prose .postviz table.spec td:nth-child(4)::before {
+    content: "Prompt type";
+  }
+  .prose .postviz table.spec td:nth-child(5)::before {
+    content: "Typical prompts";
+  }
+}
+
+.postviz .chip-row {
+  gap: 4px 16px;
+}
+.postviz .chip-row .chip {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.postviz .chip-row .chip::before {
+  content: "\201C";
+  color: var(--text-muted);
+}
+.postviz .chip-row .chip::after {
+  content: "\201D";
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   SEARCH (Pagefind UI) mapped to the same tokens
+   ========================================================================== */
+#pagefind-search {
+  --pagefind-ui-font: var(--font-sans);
+  --pagefind-ui-text: var(--text-primary);
+  --pagefind-ui-background: var(--page);
+  --pagefind-ui-border: var(--gridline-strong);
+  --pagefind-ui-primary: var(--accent-ink);
+  --pagefind-ui-tag: var(--chip-bg);
+  --pagefind-ui-border-radius: var(--radius-sm);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-image-border-radius: var(--radius-md);
+  --pagefind-ui-image-box-ratio: 3 / 2;
+}
+#pagefind-search .pagefind-ui__result-title a {
+  color: var(--accent-ink);
+}
+#pagefind-search .pagefind-ui__result:last-of-type {
+  border-bottom: 0;
+}
+.dev-warning {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
 }

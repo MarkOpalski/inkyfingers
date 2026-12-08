@@ -125,6 +125,10 @@ description: "B = MAP: behavior only occurs when motivation and ability clear a 
 
   <div class="grid" id="panel-grid"></div>
 
+  <div class="curve-note">
+  <p><strong style="color:var(--text-secondary)">Reading the curve.</strong> The dashed line is the action-line: the minimum motivation needed at each ability level for a well-timed prompt to trigger the behavior. All four jobs clear it comfortably here, because this population is pre-qualified as motivated, so the curve's real work is showing how much room each job has, and which prompt archetype fits the ability gap that remains.</p>
+  </div>
+
   <div class="section-head">
     <h2 class="section-title">Summary</h2>
   </div>
@@ -144,7 +148,6 @@ description: "B = MAP: behavior only occurs when motivation and ability clear a 
   </div>
 
   <footer class="method">
-    <p><strong style="color:var(--text-secondary)">Reading the curve.</strong> The dashed line is the action-line: the minimum motivation needed at each ability level for a well-timed prompt to trigger the behavior. All four jobs clear it comfortably here, because this population is pre-qualified as motivated, so the curve's real work is showing how much room each job has, and which prompt archetype fits the ability gap that remains.</p>
     <p><strong style="color:var(--text-secondary)">Scale used.</strong> Low = 25, Medium = 50, Medium-High = 72, High = 80, Very High = 92, on a 0-100 axis, to make the four jobs comparable on one chart. The threshold curve follows Fogg's published shape: motivation needed falls as ability rises, never reaching zero.</p>
   </footer>
 </div>

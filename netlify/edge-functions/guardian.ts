@@ -62,7 +62,9 @@ export default async (req: Request, context: Context) => {
     "Content-Security-Policy",
     "default-src 'self'; img-src 'self' data:; " +
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-      "font-src https://fonts.gstatic.com; script-src 'self'; " +
+      // 'wasm-unsafe-eval' lets Pagefind (site search) compile its
+      // WebAssembly. It does not allow eval() or inline scripts.
+      "font-src https://fonts.gstatic.com; script-src 'self' 'wasm-unsafe-eval'; " +
       "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'",
   );
 

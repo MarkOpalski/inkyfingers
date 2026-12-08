@@ -2,32 +2,32 @@
 import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@/utils/slugify";
 import { getPath } from "@/utils/getPath";
-import Datetime from "./Datetime.astro";
+import { readingTime } from "@/utils/readingTime";
+import PostMeta from "./PostMeta.astro";
+import Tag from "./Tag.astro";
 
-type Props = {
-  variant?: "h2" | "h3";
-} & CollectionEntry<"blog">;
+type Props = CollectionEntry<"blog"> & { showTags?: boolean };
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
-
-const { title, description, ...props } = data;
+const { id, data, filePath, body, showTags = true } = Astro.props;
+const { title, description, tags, pubDatetime, modDatetime, timezone } = data;
 ---
 
-<li class="my-6">
-  <a
-    href={getPath(id, filePath)}
-    class:list={[
-      "inline-block text-lg font-medium text-accent",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading
-      style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
-    >
-      {title}
-    </Heading>
-  </a>
-  <Datetime {...props} />
-  <p>{description}</p>
+<li>
+  <a class="title-link" href={getPath(id, filePath)}>{title}</a>
+  <PostMeta
+    {pubDatetime}
+    {modDatetime}
+    {timezone}
+    minutes={readingTime(body)}
+  />
+  <p class="desc">{description}</p>
+  {
+    showTags && tags.length > 0 && (
+      <div class="tag-row">
+        {tags.map(tag => (
+          <Tag tag={slugifyStr(tag)} tagName={tag} />
+        ))}
+      </div>
+    )
+  }
 </li>
