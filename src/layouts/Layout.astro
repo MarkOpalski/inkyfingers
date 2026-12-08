@@ -19,19 +19,20 @@ const {
   author = SITE.author,
   profile = SITE.profile,
   description = SITE.desc,
-  ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
+  ogImage = SITE.ogImage ? `/${SITE.ogImage}` : undefined,
   canonicalURL = new URL(Astro.url.pathname, Astro.url),
   pubDatetime,
   modDatetime,
 } = Astro.props;
 
-const socialImageURL = new URL(ogImage, Astro.url);
+// No share image on pages without one (posts generate their own).
+const socialImageURL = ogImage ? new URL(ogImage, Astro.url) : undefined;
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: `${title}`,
-  image: `${socialImageURL}`,
+  ...(socialImageURL && { image: `${socialImageURL}` }),
   datePublished: `${pubDatetime?.toISOString()}`,
   ...(modDatetime && { dateModified: modDatetime.toISOString() }),
   author: [
@@ -64,7 +65,7 @@ const structuredData = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={socialImageURL} />
+    {socialImageURL && <meta property="og:image" content={socialImageURL} />}
 
     <!-- Article Published/Modified time -->
     {
@@ -85,11 +86,18 @@ const structuredData = {
     }
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
+    <meta
+      property="twitter:card"
+      content={socialImageURL ? "summary_large_image" : "summary"}
+    />
     <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={socialImageURL} />
+    {
+      socialImageURL && (
+        <meta property="twitter:image" content={socialImageURL} />
+      )
+    }
 
     <!-- Google JSON-LD Structured data -->
     <script

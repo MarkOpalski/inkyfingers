@@ -6,7 +6,7 @@ export const SITE = {
   desc: "Short case studies on how systems, interfaces, and organizations succeed or fail depending on whether they were built around how people actually perceive, decide, and act.",
   title: "Field Notes",
   eyebrow: "Human Factors / Systems", // shown above the title on the home page
-  ogImage: "field-notes-og.jpg",
+  ogImage: "", // default share image in public/ for non-post pages; empty = none (no og:image)
   postPerPage: 4,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
   showArchives: true,
