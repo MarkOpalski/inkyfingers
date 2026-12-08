@@ -29,26 +29,46 @@ async function loadGoogleFont(
   return res.arrayBuffer();
 }
 
+type FontConfig = {
+  name: string;
+  font: string; // Google Fonts family, "+" for spaces
+  weight: number;
+  style: string;
+};
+
+const DEFAULT_FONTS: FontConfig[] = [
+  {
+    name: "IBM Plex Mono",
+    font: "IBM+Plex+Mono",
+    weight: 400,
+    style: "normal",
+  },
+  { name: "IBM Plex Mono", font: "IBM+Plex+Mono", weight: 700, style: "bold" },
+];
+
+/**
+ * Fonts for the post share images, standing in for the site's system font
+ * stacks (the build host has no system fonts): Inter for the sans title,
+ * IBM Plex Mono for the mono label and date, Charis SIL (a Charter
+ * derivative) for the serif byline.
+ */
+export const FIELD_NOTES_OG_FONTS: FontConfig[] = [
+  { name: "Inter", font: "Inter", weight: 700, style: "normal" },
+  {
+    name: "IBM Plex Mono",
+    font: "IBM+Plex+Mono",
+    weight: 500,
+    style: "normal",
+  },
+  { name: "Charis SIL", font: "Charis+SIL", weight: 400, style: "normal" },
+];
+
 async function loadGoogleFonts(
-  text: string
+  text: string,
+  fontsConfig: FontConfig[] = DEFAULT_FONTS
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
-  const fontsConfig = [
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 400,
-      style: "normal",
-    },
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 700,
-      style: "bold",
-    },
-  ];
-
   const fonts = await Promise.all(
     fontsConfig.map(async ({ name, font, weight, style }) => {
       const data = await loadGoogleFont(font, text, weight);

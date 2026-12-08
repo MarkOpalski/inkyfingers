@@ -1,217 +1,115 @@
 import satori from "satori";
-// import { html } from "satori-html";
 import { SITE } from "@/config";
-import loadGoogleFonts from "../loadGoogleFont";
+import { formatDate } from "@/utils/formatDate";
+import loadGoogleFonts, { FIELD_NOTES_OG_FONTS } from "../loadGoogleFont";
 
-// const markup = html`<div
-//       style={{
-//         background: "#fefbfb",
-//         width: "100%",
-//         height: "100%",
-//         display: "flex",
-//         alignItems: "center",
-//         justifyContent: "center",
-//       }}
-//     >
-//       <div
-//         style={{
-//           position: "absolute",
-//           top: "-1px",
-//           right: "-1px",
-//           border: "4px solid #000",
-//           background: "#ecebeb",
-//           opacity: "0.9",
-//           borderRadius: "4px",
-//           display: "flex",
-//           justifyContent: "center",
-//           margin: "2.5rem",
-//           width: "88%",
-//           height: "80%",
-//         }}
-//       />
-
-//       <div
-//         style={{
-//           border: "4px solid #000",
-//           background: "#fefbfb",
-//           borderRadius: "4px",
-//           display: "flex",
-//           justifyContent: "center",
-//           margin: "2rem",
-//           width: "88%",
-//           height: "80%",
-//         }}
-//       >
-//         <div
-//           style={{
-//             display: "flex",
-//             flexDirection: "column",
-//             justifyContent: "space-between",
-//             margin: "20px",
-//             width: "90%",
-//             height: "90%",
-//           }}
-//         >
-//           <p
-//             style={{
-//               fontSize: 72,
-//               fontWeight: "bold",
-//               maxHeight: "84%",
-//               overflow: "hidden",
-//             }}
-//           >
-//             {post.data.title}
-//           </p>
-//           <div
-//             style={{
-//               display: "flex",
-//               justifyContent: "space-between",
-//               width: "100%",
-//               marginBottom: "8px",
-//               fontSize: 28,
-//             }}
-//           >
-//             <span>
-//               by{" "}
-//               <span
-//                 style={{
-//                   color: "transparent",
-//                 }}
-//               >
-//                 "
-//               </span>
-//               <span style={{ overflow: "hidden", fontWeight: "bold" }}>
-//                 {post.data.author}
-//               </span>
-//             </span>
-
-//             <span style={{ overflow: "hidden", fontWeight: "bold" }}>
-//               {SITE.title}
-//             </span>
-//           </div>
-//         </div>
-//       </div>
-//     </div>`;
+// Share image for a post, styled like the site and the default share image
+// (public/field-notes-og.jpg): page background, mono label in the accent
+// ink, sans title, a hairline rule, then the byline and date.
+// Colours are the light-theme tokens in src/styles/global.css.
+const COLORS = {
+  page: "#f7f7f4", // --page
+  accentInk: "#184f95", // --accent-ink
+  textPrimary: "#0b0b0b", // --text-primary
+  textSecondary: "#52514e", // --text-secondary
+  textMuted: "#6b6963", // --text-muted
+  rule: "#d3d2c9", // --gridline-strong
+};
 
 export default async post => {
+  const label = SITE.title.toUpperCase();
+  const date = formatDate(post.data.pubDatetime, post.data.timezone).display;
+  const author = post.data.author;
+  // Non-breaking hyphens keep hyphenated words (e.g. "Non-Negotiable") on one line.
+  const title = post.data.title.replace(/-/g, "\u2011");
+
   return satori(
     {
       type: "div",
       props: {
         style: {
-          background: "#fefbfb",
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          background: COLORS.page,
+          padding: "88px 96px 72px",
         },
         children: [
           {
             type: "div",
             props: {
-              style: {
-                position: "absolute",
-                top: "-1px",
-                right: "-1px",
-                border: "4px solid #000",
-                background: "#ecebeb",
-                opacity: "0.9",
-                borderRadius: "4px",
-                display: "flex",
-                justifyContent: "center",
-                margin: "2.5rem",
-                width: "88%",
-                height: "80%",
-              },
+              style: { display: "flex", flexDirection: "column" },
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: "IBM Plex Mono",
+                      fontWeight: 500,
+                      fontSize: 26,
+                      letterSpacing: 3,
+                      color: COLORS.accentInk,
+                      marginBottom: 28,
+                    },
+                    children: label,
+                  },
+                },
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: "Inter",
+                      fontWeight: 700,
+                      fontSize: 68,
+                      lineHeight: 1.12,
+                      letterSpacing: -1,
+                      color: COLORS.textPrimary,
+                      lineClamp: 3,
+                      display: "block",
+                    },
+                    children: title,
+                  },
+                },
+              ],
             },
           },
           {
             type: "div",
             props: {
               style: {
-                border: "4px solid #000",
-                background: "#fefbfb",
-                borderRadius: "4px",
                 display: "flex",
-                justifyContent: "center",
-                margin: "2rem",
-                width: "88%",
-                height: "80%",
+                alignItems: "center",
+                justifyContent: "space-between",
+                borderTop: `2px solid ${COLORS.rule}`,
+                paddingTop: 30,
               },
-              children: {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    margin: "20px",
-                    width: "90%",
-                    height: "90%",
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: "Charis SIL",
+                      fontSize: 36,
+                      color: COLORS.textSecondary,
+                    },
+                    children: author,
                   },
-                  children: [
-                    {
-                      type: "p",
-                      props: {
-                        style: {
-                          fontSize: 72,
-                          fontWeight: "bold",
-                          maxHeight: "84%",
-                          overflow: "hidden",
-                        },
-                        children: post.data.title,
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          justifyContent: "space-between",
-                          width: "100%",
-                          marginBottom: "8px",
-                          fontSize: 28,
-                        },
-                        children: [
-                          {
-                            type: "span",
-                            props: {
-                              children: [
-                                "by ",
-                                {
-                                  type: "span",
-                                  props: {
-                                    style: { color: "transparent" },
-                                    children: '"',
-                                  },
-                                },
-                                {
-                                  type: "span",
-                                  props: {
-                                    style: {
-                                      overflow: "hidden",
-                                      fontWeight: "bold",
-                                    },
-                                    children: post.data.author,
-                                  },
-                                },
-                              ],
-                            },
-                          },
-                          {
-                            type: "span",
-                            props: {
-                              style: { overflow: "hidden", fontWeight: "bold" },
-                              children: SITE.title,
-                            },
-                          },
-                        ],
-                      },
-                    },
-                  ],
                 },
-              },
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      fontFamily: "IBM Plex Mono",
+                      fontWeight: 500,
+                      fontSize: 24,
+                      color: COLORS.textMuted,
+                    },
+                    children: date,
+                  },
+                },
+              ],
             },
           },
         ],
@@ -222,7 +120,8 @@ export default async post => {
       height: 630,
       embedFont: true,
       fonts: await loadGoogleFonts(
-        post.data.title + post.data.author + SITE.title + "by"
+        label + title + author + date,
+        FIELD_NOTES_OG_FONTS
       ),
     }
   );
