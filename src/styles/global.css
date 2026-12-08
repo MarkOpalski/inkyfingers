@@ -782,6 +782,78 @@ footer.site-footer .row {
   padding-left: 0;
   padding-right: 0;
 }
+/* Summary table: keep cell text 10px clear of the cell rules, and never let
+   the table grow wider than the text column. It drops the post's 680px
+   minimum width; on narrow screens each row stacks into a labelled block
+   and grows taller instead of scrolling sideways. Labels follow the column
+   order of the table's header row. */
+.prose .postviz .table-scroll {
+  overflow-x: visible;
+}
+.prose .postviz table.spec {
+  min-width: 0;
+  width: 100%;
+}
+.prose .postviz table.spec th,
+.prose .postviz table.spec td {
+  padding-left: 10px;
+  overflow-wrap: break-word;
+}
+.prose .postviz table.spec th:first-child,
+.prose .postviz table.spec td:first-child {
+  padding-left: 12px;
+}
+@media (max-width: 600px) {
+  .prose .postviz table.spec thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .prose .postviz table.spec,
+  .prose .postviz table.spec tbody,
+  .prose .postviz table.spec tr,
+  .prose .postviz table.spec td {
+    display: block;
+    width: 100%;
+  }
+  .prose .postviz table.spec caption {
+    display: block;
+  }
+  .prose .postviz table.spec tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) 0;
+  }
+  .prose .postviz table.spec td,
+  .prose .postviz table.spec td:first-child {
+    border: 0;
+    padding: 4px 12px;
+  }
+  .prose .postviz table.spec td:not(:first-child)::before {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .prose .postviz table.spec td:nth-child(2)::before {
+    content: "Motivation";
+  }
+  .prose .postviz table.spec td:nth-child(3)::before {
+    content: "Ability";
+  }
+  .prose .postviz table.spec td:nth-child(4)::before {
+    content: "Prompt type";
+  }
+  .prose .postviz table.spec td:nth-child(5)::before {
+    content: "Typical prompts";
+  }
+}
+
 .postviz .chip-row {
   gap: 4px 16px;
 }
