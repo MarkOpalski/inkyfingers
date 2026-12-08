@@ -6,7 +6,7 @@ export const SITE = {
   desc: "Short case studies on how systems, interfaces, and organizations succeed or fail depending on whether they were built around how people actually think, decide, and coordinate.",
   title: "Field Notes",
   eyebrow: "Human Factors / Systems", // shown above the title on the home page
-  ogImage: "astropaper-og.jpg",
+  ogImage: "field-notes-og.jpg",
   postPerPage: 4,
   scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
   showArchives: true,
