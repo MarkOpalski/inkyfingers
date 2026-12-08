@@ -772,6 +772,16 @@ footer.site-footer .row {
    not as tags or buttons. Overrides the post's own .postviz .chip rule
    by specificity, so the post file stays untouched.
    ========================================================================== */
+/* Align the data-viz block with the text column: drop its own side padding
+   (28px + 1px), which indented it from the paragraphs above and below. */
+.prose .postviz {
+  padding: 0;
+}
+.prose .postviz .wrap {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
 .postviz .chip-row {
   gap: 4px 16px;
 }
