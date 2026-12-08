@@ -782,6 +782,21 @@ footer.site-footer .row {
   padding-left: 0;
   padding-right: 0;
 }
+/* "Reading the curve" note, placed between the charts and the summary.
+   Same type as the post's method footer, pulled up close to the charts. */
+.postviz .grid:has(+ .curve-note) {
+  margin-bottom: var(--space-5);
+}
+.postviz .curve-note {
+  margin: 0 0 var(--space-7);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.postviz .curve-note p {
+  margin: 0;
+}
+
 /* Summary table: keep cell text 10px clear of the cell rules, and never let
    the table grow wider than the text column. It drops the post's 680px
    minimum width; on narrow screens each row stacks into a labelled block
