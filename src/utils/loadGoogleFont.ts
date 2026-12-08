@@ -36,16 +36,6 @@ type FontConfig = {
   style: string;
 };
 
-const DEFAULT_FONTS: FontConfig[] = [
-  {
-    name: "IBM Plex Mono",
-    font: "IBM+Plex+Mono",
-    weight: 400,
-    style: "normal",
-  },
-  { name: "IBM Plex Mono", font: "IBM+Plex+Mono", weight: 700, style: "bold" },
-];
-
 /**
  * Fonts for the post share images, standing in for the site's system font
  * stacks (the build host has no system fonts): Inter for the sans title,
@@ -65,7 +55,7 @@ export const FIELD_NOTES_OG_FONTS: FontConfig[] = [
 
 async function loadGoogleFonts(
   text: string,
-  fontsConfig: FontConfig[] = DEFAULT_FONTS
+  fontsConfig: FontConfig[]
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
