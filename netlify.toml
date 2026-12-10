@@ -8,8 +8,9 @@
 
 [[redirects]]
   from = "/index.html"
-  to = "/"
+  to = "https://markopalski.com/notes/"
   status = 301
+  force = true
 
 # Field Notes moved to markopalski.com/notes/ on 2026-12-09 (Mark). Every
 # address on this site now redirects there permanently. Rules are matched
