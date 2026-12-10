@@ -10,3 +10,61 @@
   from = "/index.html"
   to = "/"
   status = 301
+
+# Field Notes moved to markopalski.com/notes/ on 2026-12-09 (Mark). Every
+# address on this site now redirects there permanently. Rules are matched
+# top to bottom: posts first, then a catch-all. force = true because the old
+# pages still exist in this build. The edge function (guardian.ts) runs
+# first and passes the request on, so these rules still apply.
+
+[[redirects]]
+  from = "/posts/origins-of-the-agile-manifesto/*"
+  to = "https://markopalski.com/notes/origins-of-the-agile-manifesto/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/posts/cio-engagement-threshold-map/*"
+  to = "https://markopalski.com/notes/cio-engagement-threshold-map/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/posts/computer-file-extension-history/*"
+  to = "https://markopalski.com/notes/computer-file-extension-history/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/posts/efis-human-factors-glass-cockpit/*"
+  to = "https://markopalski.com/notes/efis-human-factors-glass-cockpit/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/posts/the-long-wire/*"
+  to = "https://markopalski.com/notes/the-long-wire/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/posts/ai-usage-benchmark-experiment/*"
+  to = "https://markopalski.com/notes/ai-usage-benchmark-experiment/"
+  status = 301
+  force = true
+
+# The Verification Gap is held (Layer 2 check) and has no page on
+# markopalski.com yet; send it to the Field Notes index. When it is
+# published there, point this rule at /notes/the-verification-gap-don-norman/.
+[[redirects]]
+  from = "/posts/the-verification-gap-don-norman/*"
+  to = "https://markopalski.com/notes/"
+  status = 301
+  force = true
+
+# Everything else (home, post list, tags, archives, about, search, RSS).
+[[redirects]]
+  from = "/*"
+  to = "https://markopalski.com/notes/"
+  status = 301
+  force = true
